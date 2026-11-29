@@ -52,14 +52,7 @@
         Please verify your eligibility before proceeding to vote.
     </p>
 
-    <div class="demo-notice">
-    <strong>DEMONSTRATION MODE</strong>
-    <p>
-        This is a trial of the election website.
-        Please use demonstration details only.
-        No real votes will be recorded.
-    </p>
-</div>
+
 
     <div class="verification-box">
 
@@ -117,7 +110,7 @@ document.getElementById("voter-login-form")
 
     if (validId && pin === DEMO_PIN) {
 
-        message.textContent = "Demo verification successful!";
+        message.textContent = "Verification successful!";
 
         setTimeout(function() {
             window.location.href = "election-choice.html";
@@ -125,7 +118,7 @@ document.getElementById("voter-login-form")
 
     } else {
 
-        message.textContent = "Invalid Demo Voter ID or PIN. Please try again.";
+        message.textContent = "Invalid Voter ID or PIN. Please try again.";
 
     }
 

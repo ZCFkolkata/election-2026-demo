@@ -147,7 +147,7 @@
 // Generate 71 fictional demonstration voters
 const demoVoters = Array.from({ length: 71 }, (_, index) => ({
     name: `Test Voter ${String(index + 1).padStart(2, "0")}`,
-   id: `DEMO-ZCF${String(index + 1).padStart(2, "0")}`,
+  id: `VTR-${String(index + 1).padStart(3, "0")}`,
     executive: true,
     womens: true
 }));
@@ -179,7 +179,7 @@ demoVoters.forEach((voter, index) => {
         voter.id,
         "Eligible",
         "Eligible",
-        "Demo"
+        "—"
     ];
 
     values.forEach(value => {

@@ -74,10 +74,7 @@
         </form>
 
         <p id="login-message" class="verification-note"></p>
-        <p class="verification-note">
-            Public Demonstration Only. No actual authentication
-            or real election data is used.
-        </p>
+
 
     </div>
 
@@ -109,7 +106,7 @@ document.getElementById("moderator-login-form")
     if (moderatorId === DEMO_ID &&
         password === DEMO_PASSWORD) {
 
-        message.textContent = "Demo login successful!";
+        message.textContent = "Login successful!";
 
         setTimeout(function() {
             window.location.href = "moderator-dashboard.html";
