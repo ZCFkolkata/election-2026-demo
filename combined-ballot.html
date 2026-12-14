@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Combined Voting | ZCFK Election 2026</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="combined-ballot.js" defer></script>
+</head>
+
+<body>
+
+<header>
+    <div class="header-content">
+        <img src="logo.png" alt="ZCFK Official Emblem" class="logo">
+
+        <div class="header-text">
+            <h1>
+                ZOMI CHRISTIAN FELLOWSHIP
+                <span class="header-location">KOLKATA</span>
+            </h1>
+
+            <p>Election 2026 | Term 2027–2029</p>
+            <p class="motto">"LET YOUR LIGHT SHINE"</p>
+        </div>
+    </div>
+</header>
+
+<nav id="main-navigation">
+
+    <button class="menu-toggle" id="menu-toggle"
+        type="button" aria-label="Toggle navigation"
+        aria-expanded="false">
+        ☰
+    </button>
+
+    <a href="index.html">Home</a>
+    <a href="executive.html">Executive Committee</a>
+    <a href="womens-wing.html">Women's Wing</a>
+
+</nav>
+
+<main class="candidate-page">
+
+    <h2>Combined Election Ballot</h2>
+
+    <p class="candidate-subtitle">
+        You can complete both elections on this page.
+        Each election must be reviewed and submitted separately.
+    </p>
+
+    <!-- EXECUTIVE COMMITTEE -->
+
+    <div class="ballot-box" id="executive-section">
+
+        <h2>Executive Committee</h2>
+
+        <p class="candidate-subtitle">
+            Select one candidate for each of the eight positions.
+            Every position is mandatory.
+        </p>
+
+        <p id="exec-status"></p>
+
+        <div id="exec-form">
+
+            <div class="ballot-position">
+                <label for="exec-chairman">1. Chairman</label>
+                <select id="exec-chairman">
+                    <option value="">Select a candidate</option>
+                </select>
+            </div>
+
+            <div class="ballot-position">
+                <label for="exec-vice-chairman">2. Vice Chairman</label>
+                <select id="exec-vice-chairman">
+                    <option value="">Select a candidate</option>
+                </select>
+            </div>
+
+            <div class="ballot-position">
+                <label for="exec-secretary">3. Secretary</label>
+                <select id="exec-secretary">
+                    <option value="">Select a candidate</option>
+                </select>
+            </div>
+
+            <div class="ballot-position">
+                <label for="exec-assistant-secretary">4. Assistant Secretary</label>
+                <select id="exec-assistant-secretary">
+                    <option value="">Select a candidate</option>
+                </select>
+            </div>
+
+            <div class="ballot-position">
+                <label for="exec-finance-secretary">5. Finance Secretary</label>
+                <select id="exec-finance-secretary">
+                    <option value="">Select a candidate</option>
+                </select>
+            </div>
+
+            <div class="ballot-position">
+                <label for="exec-assistant-finance">6. Assistant Finance Secretary</label>
+                <select id="exec-assistant-finance">
+                    <option value="">Select a candidate</option>
+                </select>
+            </div>
+
+            <div class="ballot-position">
+                <label for="exec-mission-secretary">7. Mission Secretary</label>
+                <select id="exec-mission-secretary">
+                    <option value="">Select a candidate</option>
+                </select>
+            </div>
+
+            <div class="ballot-position">
+                <label for="exec-assistant-mission">8. Assistant Mission Secretary</label>
+                <select id="exec-assistant-mission">
+                    <option value="">Select a candidate</option>
+                </select>
+            </div>
+
+            <button type="button" id="exec-review">
+                Review Executive Ballot
+            </button>
+
+            <div id="exec-review-section" style="display: none;">
+
+                <h3>Review Executive Selections</h3>
+
+                <div id="exec-review-details"></div>
+
+                <p>Please carefully check your selections.</p>
+
+                <button type="button" id="exec-edit">
+                    Edit Selections
+                </button>
+
+                <button type="button" id="exec-submit">
+                    Confirm & Submit Executive Ballot
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- WOMEN'S WING -->
+
+    <div class="ballot-box" id="womens-section">
+
+        <h2>Women's Wing</h2>
+
+        <p class="candidate-subtitle">
+            Select one candidate for each of the six positions.
+            Every position is mandatory.
+        </p>
+
+        <p id="women-status"></p>
+
+        <div id="women-form">
+
+            <div class="ballot-position">
+                <label for="women-chairperson">1. Chairperson</label>
+                <select id="women-chairperson">
+                    <option value="">Select a candidate</option>
+                </select>
+            </div>
+
+            <div class="ballot-position">
+                <label for="women-vice-chairperson">2. Vice-Chairperson</label>
+                <select id="women-vice-chairperson">
+                    <option value="">Select a candidate</option>
+                </select>
+            </div>
+
+            <div class="ballot-position">
+                <label for="women-secretary">3. Secretary</label>
+                <select id="women-secretary">
+                    <option value="">Select a candidate</option>
+                </select>
+            </div>
+
+            <div class="ballot-position">
+                <label for="women-assistant-secretary">4. Assistant Secretary</label>
+                <select id="women-assistant-secretary">
+                    <option value="">Select a candidate</option>
+                </select>
+            </div>
+
+            <div class="ballot-position">
+                <label for="women-finance-secretary">5. Finance Secretary</label>
+                <select id="women-finance-secretary">
+                    <option value="">Select a candidate</option>
+                </select>
+            </div>
+
+            <div class="ballot-position">
+                <label for="women-assistant-finance">6. Assistant Finance Secretary</label>
+                <select id="women-assistant-finance">
+                    <option value="">Select a candidate</option>
+                </select>
+            </div>
+
+            <button type="button" id="women-review">
+                Review Women's Wing Ballot
+            </button>
+
+            <div id="women-review-section" style="display: none;">
+
+                <h3>Review Women's Wing Selections</h3>
+
+                <div id="women-review-details"></div>
+
+                <p>Please carefully check your selections.</p>
+
+                <button type="button" id="women-edit">
+                    Edit Selections
+                </button>
+
+                <button type="button" id="women-submit">
+                    Confirm & Submit Women's Wing Ballot
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <p id="submission-message" role="status"></p>
+
+</main>
+
+<footer>
+    <p>&copy; 2026 Zomi Christian Fellowship Kolkata</p>
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>

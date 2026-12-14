@@ -90,21 +90,22 @@
                         required
                     >
 
-                    <label for="voter-pin">Verification PIN</label>
+                    <label for="voter-pin">Verification Code</label>
 
                     <input
                         type="password"
                         id="voter-pin"
-                        placeholder="Enter your PIN"
+                        placeholder="Enter your verification code (e.g. CX1234)"
                         required
                     >
 
-                    <a href="election-choice.html" class="view-button">
-                        Verify & Continue
-                    </a>
+                    <button type="submit" class="view-button">
+    Verify & Continue
+</button>
 
                 </form>
-
+		
+		<p id="voter-login-message" class="verification-note"></p>
                 <p class="verification-note">
                     Only eligible voters can participate in the election.
                 </p>
