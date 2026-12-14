@@ -34,7 +34,7 @@ if (voterLoginForm) {
         const message = document.getElementById("voter-login-message");
         const submitButton = voterLoginForm.querySelector("button[type='submit']");
 
-        if (!/^ZCF(?:0[1-9]|[1-6][0-9]|7[01])$/.test(voterId) ||
+        if (!/^ZCF\d{2}$/.test(voterId) ||
             !/^CX\d{4}$/.test(code)) {
 
             message.textContent = "Please enter a valid Voter ID and verification code.";
