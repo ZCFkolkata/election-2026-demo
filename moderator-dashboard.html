@@ -156,12 +156,12 @@ async function loadDashboardStatistics() {
             .eq("election_category", "womens"),
 
         supabaseClient
-            .from("demo_submissions")
+            .from("demo_anonymous_ballots")
             .select("*", { count: "exact", head: true })
             .eq("election_category", "executive"),
 
         supabaseClient
-            .from("demo_submissions")
+            .from("demo_anonymous_ballots")
             .select("*", { count: "exact", head: true })
             .eq("election_category", "womens")
 
