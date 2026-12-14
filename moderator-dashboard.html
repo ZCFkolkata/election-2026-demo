@@ -131,64 +131,47 @@
 <script>
 async function loadDashboardStatistics() {
 
-    const results = await Promise.all([
+    const token = sessionStorage.getItem("moderator_token");
 
-        supabaseClient
-            .from("demo_candidates")
-            .select("*", { count: "exact", head: true })
-            .eq("election_category", "executive")
-            .eq("is_active", true),
+    if (!token) {
+        window.location.replace("moderator.html");
+        return;
+    }
 
-        supabaseClient
-            .from("demo_candidates")
-            .select("*", { count: "exact", head: true })
-            .eq("election_category", "womens")
-            .eq("is_active", true),
+    const { data, error } = await supabaseClient.functions.invoke(
+        "moderator-statistics",
+        {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
 
-        supabaseClient
-            .from("demo_positions")
-            .select("*", { count: "exact", head: true })
-            .eq("election_category", "executive"),
-
-        supabaseClient
-            .from("demo_positions")
-            .select("*", { count: "exact", head: true })
-            .eq("election_category", "womens"),
-
-        supabaseClient
-            .from("demo_anonymous_ballots")
-            .select("*", { count: "exact", head: true })
-            .eq("election_category", "executive"),
-
-        supabaseClient
-            .from("demo_anonymous_ballots")
-            .select("*", { count: "exact", head: true })
-            .eq("election_category", "womens")
-
-    ]);
-
-    if (results.some(result => result.error)) {
-        console.error("Dashboard loading error:", results);
+    if (error || !data || !data.success) {
+        console.error("Dashboard loading error:", error || data);
+        document.querySelectorAll(".dashboard-number").forEach(element => {
+            element.textContent = "Error";
+        });
         return;
     }
 
     document.getElementById("executive-count").textContent =
-        results[0].count;
+        data.executiveCandidates;
 
     document.getElementById("womens-count").textContent =
-        results[1].count;
+        data.womensCandidates;
 
     document.getElementById("executive-positions").textContent =
-        results[2].count;
+        data.executivePositions;
 
     document.getElementById("womens-positions").textContent =
-        results[3].count;
+        data.womensPositions;
 
     document.getElementById("executive-submissions").textContent =
-        results[4].count ?? 0;
+        data.executiveSubmissions;
 
     document.getElementById("womens-submissions").textContent =
-        results[5].count ?? 0;
+        data.womensSubmissions;
 }
 
 loadDashboardStatistics();
