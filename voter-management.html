@@ -144,42 +144,112 @@
     </footer>
 <script>
 
-// Generate 71 fictional demonstration voters
-const demoVoters = Array.from({ length: 71 }, (_, index) => ({
-    name: `Test Voter ${String(index + 1).padStart(2, "0")}`,
-  id: `VTR-${String(index + 1).padStart(3, "0")}`,
-    executive: true,
-    womens: true
+// Official ZCFK voter roster
+const demoVoters = [
+    "REV. DR. K.L.PAUL GANGTE",
+    "LYNDA LALNUNPUI",
+    "DONGMINLIAN HANGLUAH",
+    "NU ROSE NGAIMUAN",
+    "MANGLIANTHANG MILUN",
+    "VUNGNGAHKIM",
+    "DAVID LALRAWNGBAWL",
+    "NIANGNGAIHLIAN",
+    "GEORGE LIANHMINGTHANG VAIPHEI",
+    "GINLUNMANG",
+    "DIMNGAIHLUN",
+    "CHINGBIAKLIAN",
+    "H. KHAIGINDAM",
+    "GRACE THIENGNEIPAR",
+    "S.KHUPSUANTHANG",
+    "NIANGTHIANKIM",
+    "GINTHIANLAL KHAUTE",
+    "CHINGHAUNIANG",
+    "THANGBAWI NAULAK",
+    "CHINGNGAIHLUN",
+    "T. KHALALSANG GANGTE",
+    "ANGELA LALDINGNGEHTI",
+    "SANDIP CHOWDHURY",
+    "NINGLUNCHING CHOWDHURY",
+    "RACHEL CHOWDHURY",
+    "DONGLIANLAL TUNGNUNG",
+    "NIANGHAUCIN",
+    "NIANGHOINUAM",
+    "DAVID SAMTE",
+    "THANGZAMANG",
+    "L.NUNNY",
+    "BLESSY HOIHCHING",
+    "LALMELHIAT VAIPHEI",
+    "NGAIKHANTING",
+    "PAUMASA",
+    "CHINGTHIANKIM",
+    "H GINSUANPAU",
+    "RUTH LHINGNGAINENG",
+    "BLESSY KIMTHIANCHING",
+    "NGAINEIKIM KHONGSAI",
+    "SOURAV BHATTARCHARYA",
+    "HLINGNEICHING",
+    "ZAMKHANLAL SIMTE",
+    "CHINGHUAIKIM SIMTE",
+    "KHUPSUANTHANG SIMTE",
+    "MERCY CHINGNGAILHUN",
+    "KHAMNGAIHCHING",
+    "KAMKHENPAU NGAIHTE",
+    "HOIHREMMMAWI",
+    "L M GANGTE",
+    "CHINJANEI",
+    "HIMANSHU KHATAIT",
+    "CHINGLUNKIM",
+    "ESTHER P NIANGHOIKIM",
+    "PAUNGAIHCHING",
+    "NIANGLUANSIAM",
+    "CHIINZOUKIM TUNGNUNG",
+    "NIANGHUAIKIM",
+    "N PAU SANG MUNG",
+    "VL THLAMUANI",
+    "MERCY NIANGLALLEM",
+    "K KAMLIANTHANG VAIPHEI",
+    "LHINGNUNNEM VAIPHEI",
+    "LALNGAILIAN KHAUTE",
+    "T MATHEW ZOU",
+    "L KAPLUNTHANG",
+    "STACY ZAMLUNCHING",
+    "PAUSANGMUAN NEITHAM",
+    "NENEO NEITHAM",
+    "BOIGIN SINGSON",
+    "TIFFANY TELIEN SINGSON"
+].map((name, index) => ({
+    name,
+    id: `ZCF${String(index + 1).padStart(2, "0")}`
 }));
 
-// Calculate statistics
-const total = demoVoters.length;
-const executive = demoVoters.filter(v => v.executive).length;
-const womens = demoVoters.filter(v => v.womens).length;
+// Add the 72nd official voter
+demoVoters.push({
+    name: "GINKHANMUAN HANGHAL",
+    id: "ZCF73"
+});
 
-document.getElementById("total-voters").textContent = total;
-document.getElementById("executive-ballots").textContent = executive;
-document.getElementById("womens-ballots").textContent = womens;
+// Update statistics
+document.getElementById("total-voters").textContent =
+    demoVoters.length;
 
-document.getElementById("pending-entitlements").textContent =
-    executive + womens;
+document.getElementById("executive-ballots").textContent = "—";
+document.getElementById("womens-ballots").textContent = "—";
+document.getElementById("pending-entitlements").textContent = "—";
 
 // Populate voter table
 const tableBody = document.getElementById("voter-table-body");
-
 tableBody.innerHTML = "";
 
 demoVoters.forEach((voter, index) => {
-
     const row = document.createElement("tr");
 
     const values = [
         index + 1,
         voter.name,
         voter.id,
-        "Eligible",
-        "Eligible",
-        "—"
+        "Unverified",
+        "Unverified",
+        "Official list"
     ];
 
     values.forEach(value => {
