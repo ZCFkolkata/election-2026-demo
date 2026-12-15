@@ -90,46 +90,43 @@
 <script src="supabase-config.js"></script>
 
 <script>
-async function loadExecutiveCountingSheet() {
+const positions = [
+    "chairman",
+    "vice-chairman",
+    "secretary",
+    "assistant-secretary",
+    "finance-secretary",
+    "assistant-finance",
+    "mission-secretary",
+    "assistant-mission"
+];
 
+async function loadExecutiveCountingSheet() {
     const tableBody = document.getElementById("executive-counting-body");
 
-    const positions = [
-        "chairman",
-        "vice-chairman",
-        "secretary",
-        "assistant-secretary",
-        "finance-secretary",
-        "assistant-finance",
-        "mission-secretary",
-        "assistant-mission"
-    ];
+    const token = sessionStorage.getItem("moderator_token");
+
+    if (!token) {
+        window.location.href = "moderator-login.html";
+        return;
+    }
 
     try {
+        const { data, error } = await supabaseClient.functions.invoke(
+            "moderator-statistics",
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
 
-        // Load active candidates and submitted ballots
-        const [candidateResult, submissionResult] = await Promise.all([
+        if (error) throw error;
+        if (!data || !data.success) {
+            throw new Error("Unable to retrieve counting results.");
+        }
 
-            supabaseClient
-                .from("demo_candidates")
-                .select("candidate_name")
-                .eq("election_category", "executive")
-                .eq("is_active", true)
-                .order("candidate_name"),
-
-            supabaseClient
-                .from("demo_submissions")
-                .select("selections")
-                .eq("election_category", "executive")
-
-        ]);
-
-        if (candidateResult.error) throw candidateResult.error;
-        if (submissionResult.error) throw submissionResult.error;
-
-        const candidates = candidateResult.data || [];
-        const submissions = submissionResult.data || [];
-
+        const candidates = data.executiveCounting || [];
         tableBody.innerHTML = "";
 
         if (candidates.length === 0) {
@@ -138,82 +135,55 @@ async function loadExecutiveCountingSheet() {
             return;
         }
 
-        // Calculate candidate-wise counts
         const totalCounts = {};
-
         positions.forEach(position => {
             totalCounts[position] = 0;
         });
 
         candidates.forEach((candidate, index) => {
-
             const row = document.createElement("tr");
 
             const values = [
                 index + 1,
-                candidate.candidate_name
+                candidate.candidateName
             ];
 
             positions.forEach(position => {
-
-                const count = submissions.reduce(
-                    (total, submission) => {
-
-                        return total +
-                            (submission.selections?.[position] ===
-                            candidate.candidate_name ? 1 : 0);
-
-                    },
-                    0
-                );
-
+                const count = candidate.votes?.[position] ?? 0;
                 values.push(count);
                 totalCounts[position] += count;
-
             });
 
             values.forEach(value => {
-
                 const cell = document.createElement("td");
                 cell.textContent = value;
-
                 row.appendChild(cell);
-
             });
 
             tableBody.appendChild(row);
-
         });
 
-        // Add total selections row
         const totalRow = document.createElement("tr");
 
         const totalLabel = document.createElement("td");
         totalLabel.colSpan = 2;
         totalLabel.textContent = "TOTAL SELECTIONS";
-
         totalRow.appendChild(totalLabel);
 
         positions.forEach(position => {
-
             const cell = document.createElement("td");
             cell.textContent = totalCounts[position];
-
             totalRow.appendChild(cell);
-
         });
 
         tableBody.appendChild(totalRow);
 
     } catch (error) {
-
         console.error("Counting error:", error);
 
         tableBody.innerHTML =
             '<tr><td colspan="10">Unable to load counting records.</td></tr>';
-
     }
-
 }
 
 loadExecutiveCountingSheet();
