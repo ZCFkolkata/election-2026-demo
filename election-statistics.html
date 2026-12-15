@@ -100,67 +100,47 @@
 <script src="supabase-config.js"></script>
 <script>
 async function loadElectionStatistics() {
+    const token = sessionStorage.getItem("moderator_token");
 
-    const [executiveResult, womensResult] = await Promise.all([
-
-        supabaseClient
-            .from("demo_submissions")
-            .select("selections")
-            .eq("election_category", "executive"),
-
-        supabaseClient
-            .from("demo_submissions")
-            .select("selections")
-            .eq("election_category", "womens")
-
-    ]);
-
-    if (executiveResult.error || womensResult.error) {
-        console.error(
-            "Statistics loading error:",
-            executiveResult.error,
-            womensResult.error
-        );
+    if (!token) {
+        window.location.href = "moderator-login.html";
         return;
     }
 
-    const executiveSubmissions = executiveResult.data || [];
-    const womensSubmissions = womensResult.data || [];
+    try {
+        const { data, error } = await supabaseClient.functions.invoke(
+            "moderator-statistics",
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
 
-    // Count individual selections recorded
-    function countSelections(submissions) {
+        if (error) throw error;
+        if (!data || !data.success) {
+            throw new Error("Unable to retrieve election statistics.");
+        }
 
-        return submissions.reduce((total, submission) => {
+        document.getElementById("executive-ballots").textContent =
+            data.executiveSubmissions;
 
-            const selections = submission.selections || {};
+        document.getElementById("womens-ballots").textContent =
+            data.womensSubmissions;
 
-            return total + Object.values(selections).filter(
-                value => typeof value === "string" && value.trim() !== ""
-            ).length;
+        document.getElementById("pending-submissions").textContent =
+            data.executiveSubmissions + data.womensSubmissions;
 
-        }, 0);
+        document.getElementById("executive-turnout").textContent =
+            data.executiveSelections;
 
+        document.getElementById("womens-turnout").textContent =
+            data.womensSelections;
+
+    } catch (error) {
+        console.error("Statistics loading error:", error);
     }
-
-    const executiveSelections = countSelections(executiveSubmissions);
-    const womensSelections = countSelections(womensSubmissions);
-
-    document.getElementById("executive-ballots").textContent =
-        executiveSubmissions.length;
-
-    document.getElementById("womens-ballots").textContent =
-        womensSubmissions.length;
-
-    document.getElementById("pending-submissions").textContent =
-        executiveSubmissions.length + womensSubmissions.length;
-
-    document.getElementById("executive-turnout").textContent =
-        executiveSelections;
-
-    document.getElementById("womens-turnout").textContent =
-        womensSelections;
 }
-
 loadElectionStatistics();
 setInterval(loadElectionStatistics, 5000);
 </script>

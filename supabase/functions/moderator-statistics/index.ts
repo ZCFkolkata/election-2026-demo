@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://zcfkolkata.github.io",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
@@ -94,8 +94,19 @@ Deno.serve(async (req) => {
     }
 
     const supabase = createClient(supabaseUrl, serviceKey);
+    console.log("Supabase client initialized successfully.");
 
-    const queries = await Promise.all([
+const test = await supabase
+  .from("demo_anonymous_ballots")
+  .select("id")
+  .limit(1);
+
+console.log("Database connection test:", {
+  error: test.error?.message,
+  count: test.data?.length,
+});
+
+       const queries = await Promise.all([
       supabase.from("demo_candidates")
         .select("*", { count: "exact", head: true })
         .eq("election_category", "executive").eq("is_active", true),
@@ -113,17 +124,28 @@ Deno.serve(async (req) => {
         .eq("election_category", "womens"),
 
       supabase.from("demo_anonymous_ballots")
-        .select("*", { count: "exact", head: true })
+        .select("selections")
         .eq("election_category", "executive"),
 
       supabase.from("demo_anonymous_ballots")
-        .select("*", { count: "exact", head: true })
+        .select("selections")
         .eq("election_category", "womens"),
     ]);
 
     const failed = queries.find((query) => query.error);
     if (failed?.error) throw failed.error;
 
+    function countSelections(ballots: { selections: Record<string, unknown> }[]) {
+      return ballots.reduce((total, ballot) => {
+        const selections = ballot.selections || {};
+        return total + Object.values(selections).filter(
+          (value) => typeof value === "string" && value.trim() !== "",
+        ).length;
+      }, 0);
+    }
+
+    const executiveSelections = countSelections(queries[4].data ?? []);
+    const womensSelections = countSelections(queries[5].data ?? []);
     return new Response(
       JSON.stringify({
         success: true,
@@ -131,8 +153,10 @@ Deno.serve(async (req) => {
         womensCandidates: queries[1].count ?? 0,
         executivePositions: queries[2].count ?? 0,
         womensPositions: queries[3].count ?? 0,
-        executiveSubmissions: queries[4].count ?? 0,
-        womensSubmissions: queries[5].count ?? 0,
+        executiveSubmissions: queries[4].data?.length ?? 0,
+        womensSubmissions: queries[5].data?.length ?? 0,
+        executiveSelections,
+        womensSelections,
       }),
       { status: 200, headers },
     );
