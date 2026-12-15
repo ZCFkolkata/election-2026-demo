@@ -83,75 +83,43 @@
 <script src="supabase-config.js"></script>
 <script>
 async function loadCountingSummaries() {
+    const token = sessionStorage.getItem("moderator_token");
 
-    const [
-        executiveCandidates,
-        womensCandidates,
-        executivePositions,
-        womensPositions,
-        executiveSubmissions,
-        womensSubmissions
-    ] = await Promise.all([
-
-        supabaseClient
-            .from("demo_candidates")
-            .select("*", { count: "exact", head: true })
-            .eq("election_category", "executive")
-            .eq("is_active", true),
-
-        supabaseClient
-            .from("demo_candidates")
-            .select("*", { count: "exact", head: true })
-            .eq("election_category", "womens")
-            .eq("is_active", true),
-
-        supabaseClient
-            .from("demo_positions")
-            .select("*", { count: "exact", head: true })
-            .eq("election_category", "executive"),
-
-        supabaseClient
-            .from("demo_positions")
-            .select("*", { count: "exact", head: true })
-            .eq("election_category", "womens"),
-
-        supabaseClient
-            .from("demo_submissions")
-            .select("*", { count: "exact", head: true })
-            .eq("election_category", "executive"),
-
-        supabaseClient
-            .from("demo_submissions")
-            .select("*", { count: "exact", head: true })
-            .eq("election_category", "womens")
-
-    ]);
-
-    const results = [
-        executiveCandidates,
-        womensCandidates,
-        executivePositions,
-        womensPositions,
-        executiveSubmissions,
-        womensSubmissions
-    ];
-
-    if (results.some(result => result.error)) {
-        console.error("Counting summary loading error:", results);
+    if (!token) {
+        window.location.href = "moderator-login.html";
         return;
     }
 
-    document.getElementById("executive-summary").textContent =
-        executiveCandidates.count + " candidates | " +
-        executivePositions.count + " positions | " +
-        (executiveSubmissions.count || 0) + " submissions";
+    try {
+        const { data, error } = await supabaseClient.functions.invoke(
+            "moderator-statistics",
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
 
-    document.getElementById("womens-summary").textContent =
-        womensCandidates.count + " candidates | " +
-        womensPositions.count + " positions | " +
-        (womensSubmissions.count || 0) + " submissions";
+        if (error) throw error;
+
+        if (!data || !data.success) {
+            throw new Error("Unable to retrieve counting summaries.");
+        }
+
+        document.getElementById("executive-summary").textContent =
+            `${data.executiveCandidates} candidates | ` +
+            `${data.executivePositions} positions | ` +
+            `${data.executiveSubmissions} submissions`;
+
+        document.getElementById("womens-summary").textContent =
+            `${data.womensCandidates} candidates | ` +
+            `${data.womensPositions} positions | ` +
+            `${data.womensSubmissions} submissions`;
+
+    } catch (error) {
+        console.error("Counting summary loading error:", error);
+    }
 }
-
 loadCountingSummaries();
 setInterval(loadCountingSummaries, 5000);
 </script>
