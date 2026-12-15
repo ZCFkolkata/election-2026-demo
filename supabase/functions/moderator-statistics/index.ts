@@ -106,14 +106,38 @@ console.log("Database connection test:", {
   count: test.data?.length,
 });
 
-       const queries = await Promise.all([
+          const executivePositionKeys = [
+      "chairman",
+      "vice-chairman",
+      "secretary",
+      "assistant-secretary",
+      "finance-secretary",
+      "assistant-finance",
+      "mission-secretary",
+      "assistant-mission",
+    ];
+
+    const womensPositionKeys = [
+      "chairperson",
+      "vice-chairperson",
+      "secretary",
+      "assistant-secretary",
+      "finance-secretary",
+      "assistant-finance",
+    ];
+
+    const queries = await Promise.all([
       supabase.from("demo_candidates")
-        .select("*", { count: "exact", head: true })
-        .eq("election_category", "executive").eq("is_active", true),
+        .select("candidate_name")
+        .eq("election_category", "executive")
+        .eq("is_active", true)
+        .order("candidate_name"),
 
       supabase.from("demo_candidates")
-        .select("*", { count: "exact", head: true })
-        .eq("election_category", "womens").eq("is_active", true),
+        .select("candidate_name")
+        .eq("election_category", "womens")
+        .eq("is_active", true)
+        .order("candidate_name"),
 
       supabase.from("demo_positions")
         .select("*", { count: "exact", head: true })
@@ -137,26 +161,61 @@ console.log("Database connection test:", {
 
     function countSelections(ballots: { selections: Record<string, unknown> }[]) {
       return ballots.reduce((total, ballot) => {
-        const selections = ballot.selections || {};
-        return total + Object.values(selections).filter(
+        return total + Object.values(ballot.selections || {}).filter(
           (value) => typeof value === "string" && value.trim() !== "",
         ).length;
       }, 0);
     }
 
+    function buildCountingResults(
+      candidates: { candidate_name: string }[],
+      ballots: { selections: Record<string, unknown> }[],
+      positions: string[],
+    ) {
+      return candidates.map((candidate) => {
+        const votes: Record<string, number> = {};
+
+        positions.forEach((position) => {
+          votes[position] = ballots.reduce((total, ballot) => {
+            return total +
+              (ballot.selections?.[position] === candidate.candidate_name ? 1 : 0);
+          }, 0);
+        });
+
+        return {
+          candidateName: candidate.candidate_name,
+          votes,
+        };
+      });
+    }
+
     const executiveSelections = countSelections(queries[4].data ?? []);
     const womensSelections = countSelections(queries[5].data ?? []);
+
+    const executiveCounting = buildCountingResults(
+      queries[0].data ?? [],
+      queries[4].data ?? [],
+      executivePositionKeys,
+    );
+
+    const womensCounting = buildCountingResults(
+      queries[1].data ?? [],
+      queries[5].data ?? [],
+      womensPositionKeys,
+    );
     return new Response(
-      JSON.stringify({
+        JSON.stringify({
         success: true,
-        executiveCandidates: queries[0].count ?? 0,
-        womensCandidates: queries[1].count ?? 0,
+        executiveCandidates: queries[0].data?.length ?? 0,
+        womensCandidates: queries[1].data?.length ?? 0,
         executivePositions: queries[2].count ?? 0,
         womensPositions: queries[3].count ?? 0,
         executiveSubmissions: queries[4].data?.length ?? 0,
         womensSubmissions: queries[5].data?.length ?? 0,
         executiveSelections,
         womensSelections,
+        executiveCounting,
+        womensCounting,
       }),
       { status: 200, headers },
     );
