@@ -36,14 +36,29 @@ const elections = {
 
 // Check voter session
 const token = sessionStorage.getItem("voter_session");
-const voterInfo = JSON.parse(
-    sessionStorage.getItem("voter_info") || "null"
-);
+
+let voterInfo;
+
+try {
+    voterInfo = JSON.parse(
+        sessionStorage.getItem("voter_info") || "null"
+    );
+} catch {
+    voterInfo = null;
+}
 
 if (!token || !voterInfo) {
     window.location.replace("index.html");
     throw new Error("No active voter session.");
 }
+
+
+const reviewButton = document.getElementById("combined-review");
+const reviewSection = document.getElementById("combined-review-section");
+const reviewDetails = document.getElementById("combined-review-details");
+const editButton = document.getElementById("combined-edit");
+const submitButton = document.getElementById("combined-submit");
+const submissionMessage = document.getElementById("submission-message");
 
 
 // Get dropdown ID
@@ -52,14 +67,25 @@ function getDropdownId(election, position) {
 }
 
 
+// Determine which elections are still pending
+function getPendingElections() {
+    return Object.values(elections).filter(election => {
+
+        const eligible = election.category === "executive"
+            ? voterInfo.executive_eligible
+            : voterInfo.womens_eligible;
+
+        const submitted = election.category === "executive"
+            ? voterInfo.executive_submitted
+            : voterInfo.womens_submitted;
+
+        return eligible === true && submitted !== true;
+    });
+}
+
+
 // Load candidates
 async function loadCandidates(election) {
-
-    const reviewButton = document.getElementById(
-        `${election.prefix}-review`
-    );
-
-    reviewButton.disabled = true;
 
     try {
 
@@ -99,7 +125,7 @@ async function loadCandidates(election) {
 
         });
 
-        reviewButton.disabled = false;
+        return true;
 
     } catch (error) {
 
@@ -109,12 +135,12 @@ async function loadCandidates(election) {
             `${election.prefix}-status`
         ).textContent = "Unable to load candidates. Please refresh.";
 
+        return false;
     }
-
 }
 
 
-// Prevent duplicate selections
+// Prevent duplicate candidate selections
 function updateDropdowns(election) {
 
     const selectedCandidates = election.positions.map(position =>
@@ -144,82 +170,8 @@ function updateDropdowns(election) {
 }
 
 
-// Review ballot
-function reviewBallot(election) {
-
-    for (const position of election.positions) {
-
-        const dropdown = document.getElementById(
-            getDropdownId(election, position)
-        );
-
-        if (!dropdown.value) {
-
-            alert("Please complete every position.");
-
-            dropdown.focus();
-
-            return;
-
-        }
-
-    }
-
-    const reviewDetails = document.getElementById(
-        `${election.prefix}-review-details`
-    );
-
-    reviewDetails.innerHTML = "";
-
-    election.positions.forEach(position => {
-
-        const dropdown = document.getElementById(
-            getDropdownId(election, position)
-        );
-
-        const label = document.querySelector(
-            `label[for="${getDropdownId(election, position)}"]`
-        );
-
-        const item = document.createElement("p");
-
-        item.textContent =
-            label.textContent + ": " + dropdown.value;
-
-        reviewDetails.appendChild(item);
-
-    });
-
-    document.getElementById(
-        `${election.prefix}-review-section`
-    ).style.display = "block";
-
-    document.getElementById(
-        `${election.prefix}-review-section`
-    ).scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-    });
-
-}
-
-
-// Edit selections
-function editBallot(election) {
-
-    document.getElementById(
-        `${election.prefix}-review-section`
-    ).style.display = "none";
-
-}
-
-
-// Submit ballot
-async function submitBallot(election) {
-
-    const submitButton = document.getElementById(
-        `${election.prefix}-submit`
-    );
+// Collect selections for one election
+function collectSelections(election) {
 
     const selections = {};
 
@@ -231,15 +183,135 @@ async function submitBallot(election) {
 
         if (!dropdown.value) {
             alert("Please complete every position.");
-            return;
+
+            dropdown.focus();
+
+            return null;
         }
 
         selections[position] = dropdown.value;
+    }
+
+    return selections;
+}
+
+
+// Review all pending elections together
+function reviewBallot() {
+
+    const pendingElections = getPendingElections();
+
+    if (pendingElections.length === 0) {
+        alert("There are no pending elections to submit.");
+        return;
+    }
+
+    reviewDetails.replaceChildren();
+
+    for (const election of pendingElections) {
+
+        const selections = collectSelections(election);
+
+        if (!selections) return;
+
+        const heading = document.createElement("h3");
+
+        heading.textContent =
+            election.category === "executive"
+                ? "Executive Committee"
+                : "Women's Wing";
+
+        reviewDetails.appendChild(heading);
+
+        election.positions.forEach(position => {
+
+            const dropdown = document.getElementById(
+                getDropdownId(election, position)
+            );
+
+            const label = document.querySelector(
+                `label[for="${getDropdownId(election, position)}"]`
+            );
+
+            const item = document.createElement("p");
+
+            item.textContent =
+                label.textContent + ": " + dropdown.value;
+
+            reviewDetails.appendChild(item);
+
+        });
 
     }
 
+    reviewSection.style.display = "block";
+    reviewButton.style.display = "none";
+
+    reviewSection.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+
+}
+
+
+// Return to editing
+function editBallot() {
+
+    reviewSection.style.display = "none";
+    reviewButton.style.display = "inline-block";
+
+    reviewButton.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+
+}
+
+
+// Submit all pending elections in one request
+async function submitBallot() {
+
+    const pendingElections = getPendingElections();
+
+    if (pendingElections.length === 0) {
+        alert("There are no pending elections to submit.");
+        return;
+    }
+
+    const executiveSelections = pendingElections.some(
+        election => election.category === "executive"
+    )
+        ? collectSelections(elections.executive)
+        : null;
+
+    if (
+        pendingElections.some(
+            election => election.category === "executive"
+        ) && !executiveSelections
+    ) {
+        return;
+    }
+
+    const womensSelections = pendingElections.some(
+        election => election.category === "womens"
+    )
+        ? collectSelections(elections.womens)
+        : null;
+
+    if (
+        pendingElections.some(
+            election => election.category === "womens"
+        ) && !womensSelections
+    ) {
+        return;
+    }
+
     submitButton.disabled = true;
+    editButton.disabled = true;
     submitButton.textContent = "Submitting...";
+
+    reviewButton.disabled = true;
 
     try {
 
@@ -254,8 +326,8 @@ async function submitBallot(election) {
 
             body: JSON.stringify({
                 token: token,
-                election_category: election.category,
-                selections: selections
+                executive_selections: executiveSelections,
+                womens_selections: womensSelections
             })
 
         });
@@ -268,48 +340,46 @@ async function submitBallot(election) {
             );
         }
 
-        alert(result.message);
+        // Update local voter status only after backend success
+        pendingElections.forEach(election => {
 
-        // Lock the submitted election
-        election.positions.forEach(position => {
+            if (election.category === "executive") {
+                voterInfo.executive_submitted = true;
+            }
 
-            document.getElementById(
-                getDropdownId(election, position)
-            ).disabled = true;
+            if (election.category === "womens") {
+                voterInfo.womens_submitted = true;
+            }
+
+            election.positions.forEach(position => {
+
+                document.getElementById(
+                    getDropdownId(election, position)
+                ).disabled = true;
+
+            });
 
         });
-
-        document.getElementById(
-            `${election.prefix}-review`
-        ).disabled = true;
-
-        document.getElementById(
-            `${election.prefix}-edit`
-        ).disabled = true;
-
-        document.getElementById(
-            `${election.prefix}-review-section`
-        ).style.display = "none";
-
-        submitButton.textContent = "Submitted";
-
-        // Update saved voter status
-        voterInfo[
-            election.category === "executive"
-                ? "executive_submitted"
-                : "womens_submitted"
-        ] = true;
 
         sessionStorage.setItem(
             "voter_info",
             JSON.stringify(voterInfo)
         );
 
-        updateElectionStatus(election);
+        pendingElections.forEach(updateElectionStatus);
 
-        document.getElementById(
-            "submission-message"
-        ).textContent = "Your ballot has been recorded successfully.";
+        reviewSection.style.display = "none";
+        reviewButton.style.display = "none";
+
+        submissionMessage.textContent =
+            "✓ Your ballot has been recorded successfully.";
+
+        submissionMessage.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+        submitButton.textContent = "Submitted";
 
     } catch (error) {
 
@@ -318,7 +388,10 @@ async function submitBallot(election) {
         alert(error.message);
 
         submitButton.disabled = false;
+        editButton.disabled = false;
         submitButton.textContent = "Confirm & Submit";
+
+        reviewButton.disabled = false;
 
     }
 
@@ -346,70 +419,70 @@ function updateElectionStatus(election) {
 
     if (!eligible) {
 
-        status.textContent = "You are not eligible for this election.";
+        status.textContent =
+            "You are not eligible for this election.";
 
         form.style.display = "none";
 
     } else if (submitted) {
 
-        status.textContent = "✓ Your ballot has already been submitted.";
+        status.textContent =
+            "✓ Your ballot has already been submitted.";
 
         form.style.display = "none";
 
     } else {
 
-        status.textContent = "You are eligible to vote in this election.";
+        status.textContent =
+            "You are eligible to vote in this election.";
 
     }
 
 }
 
 
-// Set up event listeners
-Object.values(elections).forEach(election => {
+// Event listeners
+reviewButton.addEventListener("click", reviewBallot);
 
-    document.getElementById(
-        `${election.prefix}-review`
-    ).addEventListener("click", () => {
-        reviewBallot(election);
-    });
+editButton.addEventListener("click", editBallot);
 
-    document.getElementById(
-        `${election.prefix}-edit`
-    ).addEventListener("click", () => {
-        editBallot(election);
-    });
-
-    document.getElementById(
-        `${election.prefix}-submit`
-    ).addEventListener("click", () => {
-        submitBallot(election);
-    });
-
-});
+submitButton.addEventListener("click", submitBallot);
 
 
 // Initialize page
 async function initializeBallots() {
 
-    for (const election of Object.values(elections)) {
+    const pendingElections = getPendingElections();
 
-        updateElectionStatus(election);
+    Object.values(elections).forEach(updateElectionStatus);
 
-        const eligible = election.category === "executive"
-            ? voterInfo.executive_eligible
-            : voterInfo.womens_eligible;
+    if (pendingElections.length === 0) {
 
-        const submitted = election.category === "executive"
-            ? voterInfo.executive_submitted
-            : voterInfo.womens_submitted;
+        reviewButton.style.display = "none";
 
-        if (eligible && !submitted) {
-            await loadCandidates(election);
-        }
+        submissionMessage.textContent =
+            "You have completed all elections for which you are eligible.";
+
+        return;
+    }
+
+    reviewButton.disabled = true;
+
+    const results = await Promise.all(
+        pendingElections.map(loadCandidates)
+    );
+
+    if (results.every(success => success)) {
+
+        reviewButton.disabled = false;
+
+    } else {
+
+        reviewButton.disabled = true;
 
     }
 
 }
+
 
 initializeBallots();

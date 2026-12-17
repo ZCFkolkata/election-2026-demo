@@ -51,8 +51,8 @@
     <h2>Combined Election Ballot</h2>
 
     <p class="candidate-subtitle">
-        You can complete both elections on this page.
-        Each election must be reviewed and submitted separately.
+        Complete all elections for which you are eligible.
+        Review your selections together and submit once.
     </p>
 
     <!-- EXECUTIVE COMMITTEE -->
@@ -126,27 +126,7 @@
                 </select>
             </div>
 
-            <button type="button" id="exec-review">
-                Review Executive Ballot
-            </button>
 
-            <div id="exec-review-section" style="display: none;">
-
-                <h3>Review Executive Selections</h3>
-
-                <div id="exec-review-details"></div>
-
-                <p>Please carefully check your selections.</p>
-
-                <button type="button" id="exec-edit">
-                    Edit Selections
-                </button>
-
-                <button type="button" id="exec-submit">
-                    Confirm & Submit Executive Ballot
-                </button>
-
-            </div>
 
         </div>
 
@@ -210,31 +190,33 @@
                 </select>
             </div>
 
-            <button type="button" id="women-review">
-                Review Women's Wing Ballot
-            </button>
 
-            <div id="women-review-section" style="display: none;">
-
-                <h3>Review Women's Wing Selections</h3>
-
-                <div id="women-review-details"></div>
-
-                <p>Please carefully check your selections.</p>
-
-                <button type="button" id="women-edit">
-                    Edit Selections
-                </button>
-
-                <button type="button" id="women-submit">
-                    Confirm & Submit Women's Wing Ballot
-                </button>
-
-            </div>
 
         </div>
 
     </div>
+
+    <div class="ballot-box" id="combined-review-section" style="display: none;">
+
+        <h2>Review Your Ballot</h2>
+
+        <div id="combined-review-details"></div>
+
+        <p>Please carefully check all your selections before submitting.</p>
+
+        <button type="button" id="combined-edit">
+            Edit Selections
+        </button>
+
+        <button type="button" id="combined-submit">
+            Confirm & Submit
+        </button>
+
+    </div>
+
+    <button type="button" id="combined-review">
+        Review Ballot
+    </button>
 
     <p id="submission-message" role="status"></p>
 
