@@ -49,9 +49,9 @@
         <div class="dashboard-container">
 
     <div class="dashboard-card">
-        <h3>Total Eligible Voters</h3>
-        <p class="dashboard-number" id="total-voters">71</p>
-        <p>Registered voters</p>
+        <h3>Registered Voters</h3>
+<p class="dashboard-number" id="total-voters">—</p>
+<p>Excluding test account ZCF72</p>
     </div>
 
     <div class="dashboard-card">
@@ -121,6 +121,9 @@ async function loadElectionStatistics() {
         if (!data || !data.success) {
             throw new Error("Unable to retrieve election statistics.");
         }
+        
+        document.getElementById("total-voters").textContent =
+    	    data.registeredVoters;
 
         document.getElementById("executive-ballots").textContent =
             data.executiveSubmissions;
