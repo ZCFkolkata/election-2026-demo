@@ -51,22 +51,22 @@
         <div class="dashboard-container">
 
             <div class="dashboard-card">
-                <h3>Total Eligible Voters</h3>
+                <h3>Registered Voters</h3>
                 <p class="dashboard-number" id="total-voters">0</p>
             </div>
 
             <div class="dashboard-card">
-                <h3>Executive Eligible Voters</h3>
+                <h3>Executive Turnout</h3>
                 <p class="dashboard-number" id="executive-ballots">0</p>
             </div>
 
             <div class="dashboard-card">
-                <h3>Women's Wing Eligible Voters</h3>
+                <h3>Women's Wing Turnout</h3>
                 <p class="dashboard-number" id="womens-ballots">0</p>
             </div>
 
             <div class="dashboard-card">
-                <h3>Total Eligible Entitlements</h3>
+                <h3>Pending Entitlements</h3>
                 <p class="dashboard-number" id="pending-entitlements">0</p>
             </div>
 
@@ -115,11 +115,11 @@
                 <thead>
                     <tr>
                         <th>Sl. No.</th>
-                        <th>Voter Name</th>
                         <th>Voter ID</th>
+                        <th>Voter Name</th>
                         <th>Executive</th>
                         <th>Women's Wing</th>
-                        <th>Status</th>
+                        <th>Overall Status</th>
                     </tr>
                 </thead>
 
@@ -142,130 +142,124 @@
     <footer>
         <p>&copy; 2026 Zomi Christian Fellowship Kolkata</p>
     </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
 <script>
+let voterRecords = [];
 
-// Official ZCFK voter roster
-const demoVoters = [
-    "REV. DR. K.L.PAUL GANGTE",
-    "LYNDA LALNUNPUI",
-    "DONGMINLIAN HANGLUAH",
-    "NU ROSE NGAIMUAN",
-    "MANGLIANTHANG MILUN",
-    "VUNGNGAHKIM",
-    "DAVID LALRAWNGBAWL",
-    "NIANGNGAIHLIAN",
-    "GEORGE LIANHMINGTHANG VAIPHEI",
-    "GINLUNMANG",
-    "DIMNGAIHLUN",
-    "CHINGBIAKLIAN",
-    "H. KHAIGINDAM",
-    "GRACE THIENGNEIPAR",
-    "S.KHUPSUANTHANG",
-    "NIANGTHIANKIM",
-    "GINTHIANLAL KHAUTE",
-    "CHINGHAUNIANG",
-    "THANGBAWI NAULAK",
-    "CHINGNGAIHLUN",
-    "T. KHALALSANG GANGTE",
-    "ANGELA LALDINGNGEHTI",
-    "SANDIP CHOWDHURY",
-    "NINGLUNCHING CHOWDHURY",
-    "RACHEL CHOWDHURY",
-    "DONGLIANLAL TUNGNUNG",
-    "NIANGHAUCIN",
-    "NIANHOINUAM",
-    "DAVID SAMTE",
-    "THANGZAMANG",
-    "L.NUNNY",
-    "BLESSY HOIHCHING",
-    "LALMELHIAT VAIPHEI",
-    "NGAIKHANTING",
-    "PAUMASA",
-    "CHINGTHIANKIM",
-    "H GINSUANPAU",
-    "RUTH LHINGNGAINENG",
-    "BLESSY KIMTHIANCHING",
-    "NGAINEIKIM KHONGSAI",
-    "SOURAV BHATTARCHARYA",
-    "HLINGNEICHING",
-    "ZAMKHANLAL SIMTE",
-    "CHINGHUAIKIM SIMTE",
-    "KHUPSUANTHANG SIMTE",
-    "MERCY CHINGNGAILHUN",
-    "KHAMNGAIHCHING",
-    "KAMKHENPAU NGAIHTE",
-    "HOIHREMMMAWI",
-    "L M GANGTE",
-    "CHINJANEI",
-    "HIMANSHU KHATAIT",
-    "CHINGLUNKIM",
-    "ESTHER P NIANGHOIKIM",
-    "PAUNGAIHCHING",
-    "NIANGLUANSIAM",
-    "CHIINZOUKIM TUNGNUNG",
-    "NIANGHUAIKIM",
-    "N PAU SANG MUNG",
-    "VL THLAMUANI",
-    "MERCY NIANGLALLEM",
-    "K KAMLIANTHANG VAIPHEI",
-    "LHINGNUNNEM VAIPHEI",
-    "LALNGAILIAN KHAUTE",
-    "T MATHEW ZOU",
-    "L KAPLUNTHANG",
-    "STACY ZAMLUNCHING",
-    "PAUSANGMUAN NEITHAM",
-    "NENEO NEITHAM",
-    "BOIGIN SINGSON",
-    "TIFFANY TELIEN SINGSON"
-].map((name, index) => ({
-    name,
-    id: `ZCF${String(index + 1).padStart(2, "0")}`
-}));
+async function loadVoterManagement() {
+    const token = sessionStorage.getItem("moderator_token");
 
-// Add the 72nd official voter
-demoVoters.push({
-    name: "GINKHANMUAN HANGHAL",
-    id: "ZCF73"
-});
+    if (!token) {
+        window.location.href = "moderator-login.html";
+        return;
+    }
 
-demoVoters.push({
-    name: "L LAMMINTHANG",
-    id: "ZCF74"
-});
+    const tableBody = document.getElementById("voter-table-body");
 
-// Update statistics
-document.getElementById("total-voters").textContent =
-    demoVoters.length;
+    try {
+        const { data, error } = await supabaseClient.functions.invoke(
+            "moderator-voter-management",
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
 
-document.getElementById("executive-ballots").textContent = "—";
-document.getElementById("womens-ballots").textContent = "—";
-document.getElementById("pending-entitlements").textContent = "—";
+        if (error) throw error;
 
-// Populate voter table
-const tableBody = document.getElementById("voter-table-body");
-tableBody.innerHTML = "";
+        if (!data || !data.success) {
+            throw new Error("Unable to retrieve voter records.");
+        }
 
-demoVoters.forEach((voter, index) => {
-    const row = document.createElement("tr");
+        voterRecords = data.voters;
 
-    const values = [
-        index + 1,
-        voter.name,
-        voter.id,
-        "Unverified",
-        "Unverified",
-        "Official list"
-    ];
+        document.getElementById("total-voters").textContent =
+            data.totalVoters;
 
-    values.forEach(value => {
-        const cell = document.createElement("td");
-        cell.textContent = value;
-        row.appendChild(cell);
+        document.getElementById("executive-ballots").textContent =
+            `${data.executiveVoted} / ${data.executiveEligible}`;
+
+        document.getElementById("womens-ballots").textContent =
+            `${data.womensVoted} / ${data.womensEligible}`;
+
+        document.getElementById("pending-entitlements").textContent =
+            data.pendingEntitlements;
+
+        renderVoterTable();
+
+    } catch (error) {
+        console.error("Voter management loading error:", error);
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="6">Unable to load voter records. Please refresh.</td>
+            </tr>
+        `;
+    }
+}
+
+function renderVoterTable() {
+    const tableBody = document.getElementById("voter-table-body");
+    tableBody.innerHTML = "";
+
+    voterRecords.forEach((voter, index) => {
+        const executiveStatus = !voter.executiveEligible
+            ? "Not eligible"
+            : voter.executiveVoted
+                ? "Voted"
+                : "Not voted";
+
+        const womensStatus = !voter.womensEligible
+            ? "Not eligible"
+            : voter.womensVoted
+                ? "Voted"
+                : "Not voted";
+
+        const eligibleCount =
+            Number(voter.executiveEligible) +
+            Number(voter.womensEligible);
+
+        const completedCount =
+            Number(voter.executiveEligible && voter.executiveVoted) +
+            Number(voter.womensEligible && voter.womensVoted);
+
+        let overallStatus;
+
+        if (eligibleCount === 0) {
+            overallStatus = "Not eligible";
+        } else if (completedCount === eligibleCount) {
+            overallStatus = "Completed";
+        } else if (completedCount > 0) {
+            overallStatus = "Incomplete";
+        } else {
+            overallStatus = "Pending";
+        }
+
+        const row = document.createElement("tr");
+
+        [
+            index + 1,
+            voter.voterId,
+            voter.voterName,
+            executiveStatus,
+            womensStatus,
+            overallStatus
+        ].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        tableBody.appendChild(row);
     });
+}
 
-    tableBody.appendChild(row);
-});
-
+loadVoterManagement();
+setInterval(loadVoterManagement, 10000);
 </script>
 <script src="script.js"></script>
 </body>
